@@ -1,0 +1,11 @@
+*.test
+*.out
+coverage.*
+/s2-sql
+/cmd/s2-sql/s2-sql
+*.db
+*.db-shm
+*.db-wal
+
+# go.work checksums; the go command regenerates it on demand
+/go.work.sum

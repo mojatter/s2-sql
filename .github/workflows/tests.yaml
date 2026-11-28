@@ -1,0 +1,63 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      # The suite empties this database's tables; no secret is needed, so it runs on every pull request.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: s2
+          POSTGRES_DB: s2test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      S2_SQL_TEST_POSTGRES_DSN: postgres://postgres:s2@localhost:5432/s2test?sslmode=disable
+    steps:
+      -
+        name: Checkout
+        uses: actions/checkout@v7
+      -
+        # go-version-file would install tests/go.mod's exact x.y.0; take its minor and the latest patch.
+        name: Pick Go minor from tests/go.mod
+        id: go
+        run: echo "minor=$(awk '/^go [0-9]/ {print $2}' tests/go.mod | cut -d. -f1-2)" >> "$GITHUB_OUTPUT"
+      -
+        name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: ${{ steps.go.outputs.minor }}
+          check-latest: true
+      -
+        name: Run go test in every module (SQLite and PostgreSQL)
+        run: |
+          for dir in . tests cmd/s2-sql; do
+            (cd $dir && go test -race -v ./...) || exit 1
+          done
+      -
+        name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.11.4
+      -
+        name: Tidy and lint tests and cmd/s2-sql
+        run: |
+          # go.work hides a go.mod that lags the root module it replaces.
+          for dir in tests cmd/s2-sql; do
+            echo "=== $dir ==="
+            (cd $dir && GOWORK=off go mod tidy -diff && golangci-lint run ./...)
+          done

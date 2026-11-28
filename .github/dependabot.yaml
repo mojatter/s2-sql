@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directories:
+      - /
+      - /tests
+      - /cmd/s2-sql
+    schedule:
+      interval: weekly
+    groups:
+      # tests and cmd/s2-sql replace the root module, so each dependency moves in all three at once.
+      go-dependencies:
+        patterns:
+          - "*"
+        group-by: dependency-name
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
