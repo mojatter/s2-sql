@@ -38,7 +38,7 @@ jobs:
       -
         name: Tidy every module and lint tests and cmd/s2-sql
         run: |
-          # go.work hides a go.mod that lags what its module imports; make test-integration ran the tests.
+          # go.work resolves the root module locally and would hide an untidy go.mod; make test-integration ran the tests.
           GOWORK=off go mod tidy -diff
           for dir in tests cmd/s2-sql; do
             echo "=== $dir ==="
