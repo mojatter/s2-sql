@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/mojatter/s2 v0.39.0
-	github.com/mojatter/s2-sql v0.0.0
+	github.com/mojatter/s2-sql v0.1.0
 	github.com/mojatter/s2/server v0.39.0
 	github.com/stretchr/testify v1.12.1
 	modernc.org/sqlite v1.63.0
@@ -29,6 +29,3 @@ require (
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
 )
-
-// Until the first tag of the root module; drop it before tagging this one.
-replace github.com/mojatter/s2-sql => ../..

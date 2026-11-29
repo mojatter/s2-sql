@@ -8,7 +8,7 @@ updates:
     schedule:
       interval: weekly
     groups:
-      # tests and cmd/s2-sql replace the root module, so each dependency moves in all three at once.
+      # The three modules share most dependencies, so each moves in all three at once.
       go-dependencies:
         patterns:
           - "*"
