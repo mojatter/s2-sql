@@ -1,0 +1,15 @@
+# PostgreSQL for make test-integration; image, password and database match CI.
+name: s2-sql-tests
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: s2
+      POSTGRES_DB: s2test
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "s2test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

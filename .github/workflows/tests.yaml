@@ -11,22 +11,6 @@ on:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    services:
-      # The suite empties this database's tables; no secret is needed, so it runs on every pull request.
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_PASSWORD: s2
-          POSTGRES_DB: s2test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      S2_SQL_TEST_POSTGRES_DSN: postgres://postgres:s2@localhost:5432/s2test?sslmode=disable
     steps:
       -
         name: Checkout
@@ -43,20 +27,19 @@ jobs:
           go-version: ${{ steps.go.outputs.minor }}
           check-latest: true
       -
+        # PostgreSQL comes from tests/docker-compose.yml, as it does locally; no secret is needed, so it runs on every pull request.
         name: Run go test in every module (SQLite and PostgreSQL)
-        run: |
-          for dir in . tests cmd/s2-sql; do
-            (cd $dir && go test -race -v ./...) || exit 1
-          done
+        run: make test-integration
       -
         name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.11.4
       -
-        name: Tidy and lint tests and cmd/s2-sql
+        name: Tidy every module and lint tests and cmd/s2-sql
         run: |
-          # go.work hides a go.mod that lags the root module it replaces.
+          # go.work hides a go.mod that lags what its module imports; make test-integration ran the tests.
+          GOWORK=off go mod tidy -diff
           for dir in tests cmd/s2-sql; do
             echo "=== $dir ==="
             (cd $dir && GOWORK=off go mod tidy -diff && golangci-lint run ./...)

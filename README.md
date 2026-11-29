@@ -133,14 +133,16 @@ The chunk size is 1 MiB for a new database and is fixed for its life, since it i
 
 The tests that need a database live in the `tests` module, which imports the drivers, so the library's `go.mod` requires neither and a project depending on it does not download them. There, `go test ./...` runs the s2 conformance suite (`s2test`) against a temporary SQLite file, with Root empty, `pfx` and `p/q`. After each case it checks that every chunk belongs to a row and every row has all its body's chunks.
 
-The same suite runs against PostgreSQL when `S2_SQL_TEST_POSTGRES_DSN` names a database whose `s2_*` tables it may empty:
+The same suite runs against PostgreSQL when `S2_SQL_TEST_POSTGRES_DSN` names a database whose `s2_*` tables it may empty.
 
 ```sh
-docker run -d --rm --name s2sql-pg -e POSTGRES_PASSWORD=s2 -e POSTGRES_DB=s2test -p 55432:5432 postgres:17
-S2_SQL_TEST_POSTGRES_DSN='postgres://postgres:s2@localhost:55432/s2test?sslmode=disable' go test -race ./...
+make test              # SQLite, every module, no Docker
+make test-integration  # SQLite and PostgreSQL 17, started and removed with docker compose
+make test-cover        # coverage of the library from its own tests and the tests module, on SQLite
+make lint              # golangci-lint, every module
 ```
 
-CI runs both on every pull request, PostgreSQL in a service container.
+CI runs `make test-integration` on every pull request.
 
 ## License
 
