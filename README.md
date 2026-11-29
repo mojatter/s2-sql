@@ -29,7 +29,7 @@ S2_SERVER_EXTRA='{"driver":"pgx","dsn":"postgres://s2:secret@db.example/s2"}' \
 s2-sql server
 ```
 
-s2-server's default upload limit for a type other than `memfs` is 5 GiB, and it applies here too. A body is held in the database, and a multipart upload holds it twice until CompleteMultipartUpload, so set `S2_SERVER_MAX_UPLOAD_SIZE` to what the database should take.
+s2-server's default upload limit for a type other than `memfs` is 5 GiB, and it applies here to each PutObject and each multipart part, not to a multipart object as a whole. Bodies are held in the database: parts stay there until CompleteMultipartUpload or AbortMultipartUpload removes them, so a completing upload holds its body twice. Set `S2_SERVER_MAX_UPLOAD_SIZE` to what the database should take.
 
 ### As a library
 
