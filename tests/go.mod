@@ -7,7 +7,7 @@ require (
 	github.com/mojatter/s2 v0.39.0
 	github.com/mojatter/s2-sql v0.0.0
 	github.com/stretchr/testify v1.12.1
-	modernc.org/sqlite v1.63.0
+	modernc.org/sqlite v1.64.0
 )
 
 require (
