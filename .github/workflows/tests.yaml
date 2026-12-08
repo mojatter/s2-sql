@@ -36,10 +36,14 @@ jobs:
         with:
           version: v2.11.4
       -
-        name: Tidy every module and lint tests and cmd/s2-sql
+        name: Tidy every module, test the root alone, and lint tests and cmd/s2-sql
         run: |
-          # go.work resolves the root module locally and would hide an untidy go.mod; make test-integration ran the tests.
+          # go.work resolves the root module locally and picks the highest s2 in the workspace, so it would hide an untidy go.mod.
           GOWORK=off go mod tidy -diff
+          # Dependabot skips the root, so build and test it against the s2 its own go.mod requires.
+          GOWORK=off go test ./...
+          # The library supports Go 1.25, as s2 does.
+          grep -qx 'go 1.25.0' go.mod || { echo "::error file=go.mod::the root go directive must stay 1.25.0"; exit 1; }
           for dir in tests cmd/s2-sql; do
             echo "=== $dir ==="
             (cd $dir && GOWORK=off go mod tidy -diff && golangci-lint run ./...)
