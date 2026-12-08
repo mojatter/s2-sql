@@ -1,14 +1,14 @@
 version: 2
 updates:
   - package-ecosystem: gomod
+    # The root is left out, as in s2: a grouped bump runs in every listed module and would raise its go directive.
     directories:
-      - /
       - /tests
       - /cmd/s2-sql
     schedule:
       interval: weekly
     groups:
-      # The three modules share most dependencies, so each moves in all three at once.
+      # The two modules share most dependencies, so each moves in both at once.
       go-dependencies:
         patterns:
           - "*"
