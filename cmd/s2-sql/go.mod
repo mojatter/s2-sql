@@ -4,9 +4,9 @@ go 1.26.0
 
 require (
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/mojatter/s2 v0.39.0
+	github.com/mojatter/s2 v0.40.1
 	github.com/mojatter/s2-sql v0.1.0
-	github.com/mojatter/s2/server v0.39.0
+	github.com/mojatter/s2/server v0.40.1
 	github.com/stretchr/testify v1.12.1
 	modernc.org/sqlite v1.64.0
 )
